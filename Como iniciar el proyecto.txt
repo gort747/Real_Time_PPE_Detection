@@ -1,0 +1,7 @@
+#Primero se ejecuta el siguiente código en la terminal para activar la base de datos o donde se van a guardar los datos.
+
+daphne -b 127.0.0.1 -p 8001 ppe.asgi:application
+
+#luego en otra terminal se corre el servidor 
+
+python manage.py runserver
