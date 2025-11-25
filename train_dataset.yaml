@@ -1,0 +1,4 @@
+train: ../train/images
+val: ../valid/images
+nc: 4
+names: ['Helmet', 'Safety Vest', 'No Helmet', 'No Vest']

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+{%load static%}
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detección de EPP en Tiempo Real</title>
+    <link rel="stylesheet" type="text/css" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+</head>
+
+<body>
+    <div class="sidebar">
+        <h1>Detección de EPP</h1>
+        
+        <!-- Control de Confianza -->
+        <label for="confidence-slider">Umbral de Confianza:</label>
+        <input type="range" id="confidence-slider" min="0.1" max="1.0" value="0.1" step="0.1">
+        <span id="confidence-value">0.1</span>
+        
+        <button id="start-button">Iniciar Transmisión</button>
+        <button id="stop-button" disabled>Detener Transmisión</button>
+
+        <select id="class-id-select" multiple>
+            <option value="1">Sin Chaleco</option>
+            <option value="3">Chaleco de Seguridad</option>
+            <option value="2">Sin Casco</option>
+            <option value="0">Casco</option>
+        </select>
+        <button id="set-class-button">Establecer Clases a Detectar</button>
+
+        <div id="detected-classes"></div>
+        
+        <!-- 🔥 NUEVO: Enlace al Análisis por Upload -->
+        <a href="{% url 'analysis_dashboard' %}" class="logs-link" target="_blank" rel="noopener noreferrer">
+            <i class="fas fa-upload"></i> Analizar Imágenes
+        </a>
+        
+        <!-- Enlace a Registros -->
+        <a href="{% url 'detection_list' %}" class="logs-link" target="_blank" rel="noopener noreferrer">
+            <i class="fas fa-chart-bar"></i> Ver Registros
+        </a>
+    </div>
+
+    <div class="video-container">
+        <img id="video-frame" src="" alt="Transmisión de Video" style="width: 100%; height: 100%; max-width: 640px;">
+        <div id="status" class="status-disconnected">
+            <i class="fas fa-times"></i>
+        </div>
+    </div>
+    
+    <script src="{% static 'js/script.js' %}?v=2"></script>
+</body>
+</html>

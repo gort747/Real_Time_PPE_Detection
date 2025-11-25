@@ -1,0 +1,23 @@
+﻿# Computer Vision
+opencv-python>=4.10.0
+ultralytics>=8.0.0
+
+# Deep Learning
+torch>=2.1.0
+torchvision>=0.16.0
+
+# Transformers
+transformers>=4.30.0
+
+# Django & Web
+Django>=4.0.0
+channels>=4.0.0
+daphne>=4.0.0
+
+# Multimedia
+pygame>=2.0.0
+
+# Utilities
+numpy>=1.21.0
+pytz
+asgiref>=3.6.0

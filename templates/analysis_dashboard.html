@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Análisis de EPP</title>
+    <!-- Agregamos Chart.js para gráficas -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        .navigation {
+            text-align: center;
+            margin-top: 20px;
+        }
+        .btn {
+            background: #007bff;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .btn:hover {
+            background: #0056b3;
+        }
+
+        /* ESTILOS DEL CHATBOT MEJORADO */
+        .chat-container {
+            margin-top: 30px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            overflow: hidden;
+            height: 600px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px;
+            background: #f9f9f9;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            padding: 12px;
+            border-radius: 10px;
+            max-width: 80%;
+        }
+
+        .message.user {
+            background: #667eea;
+            color: white;
+            margin-left: auto;
+        }
+
+        .message.system {
+            background: white;
+            border: 1px solid #e0e0e0;
+            margin-right: auto;
+        }
+
+        .chat-input-container {
+            padding: 15px;
+            background: white;
+            border-top: 1px solid #ddd;
+            display: flex;
+            gap: 10px;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 25px;
+            outline: none;
+        }
+
+        .send-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 45px;
+            height: 45px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .upload-btn {
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 45px;
+            height: 45px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        /* Estilos para resultados de análisis */
+        .analysis-result {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            border-left: 4px solid #667eea;
+        }
+
+        .analyzed-image {
+            max-width: 100%;
+            border-radius: 8px;
+            margin: 10px 0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            /* Estilo para el placeholder visible */
+            min-height: 200px; 
+            border: 2px dashed #ccc;
+            background-color: #f0f0f0;
+        }
+
+        .safety-status {
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-weight: bold;
+        }
+
+        .status-compliant { 
+            background: #d4edda; 
+            color: #155724; 
+            border-left: 4px solid #28a745;
+        }
+        .status-partial { 
+            background: #fff3cd; 
+            color: #856404; 
+            border-left: 4px solid #ffc107;
+        }
+        .status-violation { 
+            background: #f8d7da; 
+            color: #721c24; 
+            border-left: 4px solid #dc3545;
+        }
+        .status-none { 
+            background: #e2e3e5; 
+            color: #383d41; 
+            border-left: 4px solid #6c757d;
+        }
+
+        .detection-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px;
+            background: #f8f9fa;
+            border-radius: 5px;
+            margin: 5px 0;
+            font-size: 14px;
+        }
+
+        .confidence-bar {
+            background: #e9ecef;
+            border-radius: 10px;
+            height: 8px;
+            margin-top: 5px;
+            overflow: hidden;
+        }
+
+        .confidence-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #28a745, #20c997);
+            border-radius: 10px;
+        }
+
+        .suggestions {
+            background: #e7f3ff;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            border-left: 4px solid #007bff;
+        }
+
+        .suggestion-item {
+            margin: 5px 0;
+            padding-left: 10px;
+        }
+        
+        /* ESTILO PARA EL NUEVO BOTÓN Y DETALLES */
+        .detail-btn {
+            background: #6c757d;
+            color: white;
+            padding: 8px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 10px;
+            display: block; 
+            width: 100%;
+            text-align: center;
+        }
+        .detail-btn:hover {
+            background: #5a6268;
+        }
+        .analysis-details {
+            margin-top: 15px;
+            padding: 10px;
+            border: 1px dashed #ddd;
+            border-radius: 5px;
+            background-color: #fcfcfc;
+            display: none; /* Inicia oculto */
+        }
+
+        /* ESTILOS PARA LAS MÉTRICAS */
+        .metrics-section {
+            margin-top: 20px;
+            padding-top: 10px;
+            border-top: 1px solid #eee;
+        }
+        .metric-item {
+            margin-bottom: 15px;
+        }
+        .metric-label {
+            font-weight: bold;
+            font-size: 14px;
+            display: flex;
+            justify-content: space-between;
+        }
+        .metric-bar {
+            height: 15px;
+            background: #e9ecef;
+            border-radius: 7px;
+            overflow: hidden;
+            margin-top: 5px;
+        }
+        .metric-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #17a2b8, #007bff);
+            border-radius: 7px;
+            transition: width 0.5s ease-in-out;
+        }
+        /* Estilo para el canvas de la gráfica */
+        .metrics-chart {
+            max-height: 300px;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 Análisis de Equipos de Protección Personal</h1>
+
+        <div class="chat-container">
+            <div class="chat-header">
+                <h3 style="margin: 0;">🤖 Asistente de Análisis EPP</h3>
+                <p style="margin: 5px 0 0 0; font-size: 14px; opacity: 0.9;">Sube imágenes para análisis de seguridad</p>
+            </div>
+            <div class="chat-messages" id="chat-messages">
+                <div class="message system">
+                    <strong>🤖 Asistente:</strong> ¡Hola! Soy tu asistente especializado en Equipos de Protección Personal. 
+                    <br><br>
+                    📸 <strong>Puedo:</strong>
+                    <br>• Analizar imágenes en busca de EPP
+                    <br>• Identificar cascos, chalecos, y más
+                    <br>• Evaluar el cumplimiento de normas
+                    <br>• Brindar recomendaciones de seguridad
+                    <br><br>
+                    ¡Sube una imagen o escribe "ayuda" para más información!
+                </div>
+            </div>
+            <div class="chat-input-container">
+                <input type="file" class="file-input" id="file-input" accept="image/*">
+                <button class="upload-btn" id="upload-btn" title="Subir imagen">
+                    📎
+                </button>
+                <input type="text" class="chat-input" id="chat-input" placeholder="Escribe tu mensaje o sube una imagen...">
+                <button class="send-btn" id="send-btn">
+                    ➤
+                </button>
+            </div>
+        </div>
+
+        <div class="navigation">
+            <a href="{% url 'ppe_detection' %}" class="btn">🏠 Volver al Inicio</a>
+            <a href="{% url 'detection_list' %}" class="btn">📋 Ver Registros</a>
+        </div>
+    </div>
+
+    <script>
+        // CHATBOT MEJORADO CON UPLOAD
+        document.addEventListener('DOMContentLoaded', function() {
+            const chatInput = document.getElementById('chat-input');
+            const sendBtn = document.getElementById('send-btn');
+            const uploadBtn = document.getElementById('upload-btn');
+            const fileInput = document.getElementById('file-input');
+
+            // Enviar mensaje con Enter
+            chatInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    sendChatMessage();
+                }
+            });
+
+            // Enviar mensaje con botón
+            sendBtn.addEventListener('click', sendChatMessage);
+
+            // Subir archivo
+            uploadBtn.addEventListener('click', function() {
+                fileInput.click();
+            });
+
+            // Manejar selección de archivo
+            fileInput.addEventListener('change', handleFileUpload);
+            
+            // Lógica para manejar el botón de detalles
+            document.getElementById('chat-messages').addEventListener('click', function(e) {
+                if (e.target.classList.contains('detail-btn')) {
+                    const detailsDiv = e.target.closest('.analysis-result').querySelector('.analysis-details');
+                    if (detailsDiv) {
+                        const isVisible = detailsDiv.style.display === 'block';
+                        detailsDiv.style.display = isVisible ? 'none' : 'block';
+                        e.target.textContent = isVisible ? 'Ver Detalles' : 'Ocultar Detalles';
+                        
+                        // Si se muestra, generar la gráfica si hay métricas
+                        if (!isVisible && detailsDiv.querySelector('#metricsChart')) {
+                            const metrics = JSON.parse(detailsDiv.dataset.metrics || '{}');
+                            renderMetricsChart(metrics);
+                        }
+                    }
+                }
+            });
+        });
+
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            // Mostrar mensaje de subida
+            addMessageToChat('user', `📎 Subiendo imagen: ${file.name}`);
+            
+            const formData = new FormData();
+            formData.append('file', file);
+
+            // Mostrar mensaje de carga
+            addMessageToChat('system', '🔄 Analizando imagen...');
+
+            // >>>>>> CÓDIGO REAL DEL FETCH (AHORA ACTIVADO)
+            fetch('/chat-seguridad/', {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-CSRFToken': getCSRFToken()
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success && data.analysis_data) {
+                    showImageAnalysis(data.analysis_data);
+                } else {
+                    addMessageToChat('system', `❌ Error: ${data.message}`);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                addMessageToChat('system', '❌ Error al analizar la imagen');
+            });
+
+            // Limpiar input
+            event.target.value = '';
+        }
+
+        function showImageAnalysis(data) {
+            let analysisHTML = `
+                <div class="analysis-result">
+                    <h4 style="margin: 0 0 10px 0;">🔍 Resultado del Análisis</h4>
+                    
+                    <div class="safety-status ${getStatusClass(data.safety_analysis.safety_status)}">
+                        <strong>${data.safety_analysis.safety_status}</strong>
+                        <div style="font-size: 14px; margin-top: 5px;">${getStatusMessage(data.safety_analysis)}</div>
+                    </div>
+                    
+                    <div style="text-align: center; margin: 15px 0;">
+                        <img src="data:image/jpeg;base64,${data.processed_image}" 
+                             alt="Imagen analizada" class="analyzed-image">
+                        <div style="font-size: 12px; color: #666; margin-top: 5px;">
+                            (Imagen con las detecciones de EPP resaltadas)
+                        </div>
+                    </div>
+
+                    <button class="detail-btn">Ver Detalles</button>
+
+                    <div class="analysis-details" data-metrics='${JSON.stringify(data.model_metrics || {})}'>
+                        <div style="margin: 15px 0;">
+                            <strong>📊 Resumen de Detecciones:</strong>
+                            <div style="font-size: 14px; margin-top: 8px;">
+                                • Total de objetos detectados: <strong>${data.debug_info.total_detections}</strong>
+                                <br>• Clases identificadas: <strong>${data.debug_info.detected_classes.join(', ') || 'Ninguna'}</strong>
+                            </div>
+                        </div>
+
+                        ${data.model_metrics ? getMetricsHTML(data.model_metrics) : ''}
+                        `;
+
+            // Mostrar detecciones individuales
+            if (data.detections && data.detections.length > 0) {
+                analysisHTML += `
+                    <div style="margin: 15px 0;">
+                        <strong>🎯 Detalles por Objeto:</strong>
+                        ${data.detections.map(detection => `
+                            <div class="detection-item">
+                                <div>
+                                    <strong>${detection.class_name}</strong>
+                                    <div style="font-size: 12px; color: #666;">
+                                        Confianza: ${(detection.confidence * 100).toFixed(1)}%
+                                    </div>
+                                    <div class="confidence-bar">
+                                        <div class="confidence-fill" style="width: ${detection.confidence * 100}%"></div>
+                                    </div>
+                                </div>
+                                <div style="font-size: 12px; color: #666;">
+                                    ${getDetectionEmoji(detection.class_name)}
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+            
+            analysisHTML += `</div>`; // Cierre de .analysis-details
+
+            // Recomendaciones de seguridad
+            analysisHTML += `
+                <div class="suggestions">
+                    <strong>💡 Recomendaciones:</strong>
+                    ${getSafetyRecommendations(data.safety_analysis)}
+                </div>
+            </div>
+            `; // Cierre de .analysis-result
+
+            addMessageToChat('system', analysisHTML);
+        }
+        
+        // FUNCIÓN PARA GENERAR EL HTML DE LAS MÉTRICAS (ahora con gráfica)
+        function getMetricsHTML(metrics) {
+            return `
+                <div class="metrics-section">
+                    <strong>📈 Rendimiento del Modelo:</strong>
+                    <div style="font-size: 14px; margin-top: 8px; color: #666;">
+                        Métricas de desempeño generales del sistema de detección (entrenamiento/validación):
+                    </div>
+                    <canvas id="metricsChart" class="metrics-chart"></canvas>  <!-- Canvas para la gráfica -->
+                </div>
+            `;
+        }
+
+        // Nueva función para renderizar la gráfica con Chart.js
+        function renderMetricsChart(metrics) {
+            const ctx = document.getElementById('metricsChart');
+            if (!ctx) return; // Evitar errores si no existe
+
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Exactitud', 'Precisión', 'Exhaustividad', 'Puntuación F1'],
+                    datasets: [{
+                        label: 'Métricas',
+                        data: [metrics.accuracy, metrics.precision, metrics.recall, metrics.f1_score],
+                        backgroundColor: ['#007bff', '#28a745', '#ffc107', '#dc3545'],
+                        borderColor: ['#0056b3', '#1e7e34', '#d39e00', '#bd2130'],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 1
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+        }
+
+        // FUNCIÓN AUXILIAR PARA CADA BARRA DE MÉTRICA (mantenemos por si quieres las barras simples también)
+        function createMetricItem(label, value) {
+            const percentage = (value * 100).toFixed(2);
+            const formattedValue = value.toFixed(4);
+
+            return `
+                <div class="metric-item">
+                    <div class="metric-label">
+                        <span>${label}</span>
+                        <span style="color: #007bff;">${formattedValue}</span>
+                    </div>
+                    <div class="metric-bar">
+                        <div class="metric-fill" style="width: ${percentage}%"></div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function getStatusMessage(safetyAnalysis) {
+            const messages = {
+                'CUMPLE': '✅ Excelente! Se detectaron todos los equipos de protección necesarios.',
+                'CUMPLE COMPLETO': '🌟 Perfecto! Cumplimiento total con todas las normas de seguridad.',
+                'CUMPLE PARCIAL': '⚠️ Atención: Se detectaron algunos equipos pero faltan elementos importantes.',
+                'NO CUMPLE': '❌ Peligro: Se detectaron violaciones de seguridad. Se requiere acción inmediata.',
+                'SIN EQUIPOS DETECTADOS': '🔍 No se detectaron equipos de protección. Verifique la imagen.'
+            };
+            return messages[safetyAnalysis.safety_status] || 'Estado de seguridad evaluado.';
+        }
+
+        function getSafetyRecommendations(safetyAnalysis) {
+            let recommendations = '';
+            
+            if (safetyAnalysis.safety_status === 'NO CUMPLE') {
+                recommendations = `
+                    <div class="suggestion-item">• 🚨 Detener actividades hasta corregir las violaciones</div>
+                    <div class="suggestion-item">• ⛑️ Proveer cascos a todo el personal</div>
+                    <div class="suggestion-item">• 🦺 Asegurar uso de chalecos reflectantes</div>
+                    <div class="suggestion-item">• 👁️ Implementar gafas de seguridad</div>
+                `;
+            } else if (safetyAnalysis.safety_status === 'CUMPLE PARCIAL') {
+                recommendations = `
+                    <div class="suggestion-item">• ✅ Buen inicio, pero necesita mejora</div>
+                    <div class="suggestion-item">• 🔍 Identificar equipos faltantes</div>
+                    <div class="suggestion-item">• 📚 Capacitar en uso correcto de EPP</div>
+                    <div class="suggestion-item">• 🕒 Realizar inspecciones regulares</div>
+                `;
+            } else if (safetyAnalysis.safety_status === 'CUMPLE') {
+                recommendations = `
+                    <div class="suggestion-item">• 👍 Excelente cumplimiento</div>
+                    <div class="suggestion-item">• 📝 Mantener registros de inspección</div>
+                    <div class="suggestion-item">• 🔄 Realizar mantenimiento preventivo de EPP</div>
+                    <div class="suggestion-item">• 🎯 Continuar con buenas prácticas</div>
+                `;
+            } else {
+                recommendations = `
+                    <div class="suggestion-item">• 📸 Verificar calidad de la imagen</div>
+                    <div class="suggestion-item">• 💡 Mejorar iluminación si es necesario</div>
+                    <div class="suggestion-item">• 👥 Asegurar que personas sean visibles</div>
+                    <div class="suggestion-item">• 🔄 Intentar con otra imagen</div>
+                `;
+            }
+            
+            return recommendations;
+        }
+
+        function getDetectionEmoji(className) {
+            const emojis = {
+                'Helmet': '⛑️',
+                'Safety Vest': '🦺', 
+                'No Helmet': '🚫⛑️',
+                'NO-Safety Vest': '🚫🦺',
+                'Goggles': '👓',
+                'Gloves': '🧤',
+                'shoes': '👞'
+            };
+            return emojis[className] || '🔍';
+        }
+
+        function getStatusClass(status) {
+            const statusClasses = {
+                'CUMPLE': 'status-compliant',
+                'CUMPLE COMPLETO': 'status-compliant', 
+                'CUMPLE PARCIAL': 'status-partial',
+                'NO CUMPLE': 'status-violation',
+                'SIN EQUIPOS DETECTADOS': 'status-none'
+            };
+            return statusClasses[status] || 'status-none';
+        }
+
+        function sendChatMessage() {
+            const input = document.getElementById('chat-input');
+            const message = input.value.trim();
+            
+            if (!message) return;
+
+            // Mostrar mensaje del usuario
+            addMessageToChat('user', message);
+
+            // Respuestas del chatbot
+            let response = getChatbotResponse(message);
+            
+            // Simular delay de respuesta
+            setTimeout(() => {
+                addMessageToChat('system', response);
+            }, 500);
+
+            input.value = '';
+        }
+
+        function getChatbotResponse(message) {
+            const lowerMessage = message.toLowerCase();
+            
+            if (lowerMessage.includes('hola') || lowerMessage.includes('hi')) {
+                return `<strong>🤖 Asistente:</strong> ¡Hola! Soy tu especialista en EPP. Puedo analizar imágenes para detectar equipos de protección o responder tus preguntas sobre seguridad. ¿En qué puedo ayudarte?`;
+            }
+            else if (lowerMessage.includes('ayuda') || lowerMessage.includes('help')) {
+                return `<strong>🤖 Asistente:</strong> 
+                📋 <strong>Puedo ayudarte con:</strong>
+                <br>• 📸 <strong>Análisis de imágenes</strong> - Sube una foto para detectar EPP
+                <br>• ⛑️ <strong>Información sobre cascos</strong> - Normas y tipos
+                <br>• 🦺 <strong>Chalecos reflectantes</strong> - Estándares y uso
+                <br>• 👓 <strong>Protección visual</strong> - Gafas y caretas
+                <br>• 🧤 <strong>Protección de manos</strong> - Guantes especializados
+                <br>• 📊 <strong>Evaluación de riesgos</strong> - Análisis de seguridad
+                <br><br>
+                ¡Sube una imagen o pregunta sobre algún equipo específico!`;
+            }
+            else if (lowerMessage.includes('casco')) {
+                return `<strong>🤖 Asistente:</strong> 
+                ⛑️ <strong>Cascos de Seguridad:</strong>
+                <br>• <strong>Función:</strong> Protegen cabeza de impactos y objetos que caen
+                <br>• <strong>Obligatorios en:</strong> Construcción, industrias, almacenes
+                <br>• <strong>Normas:</strong> ANSI Z89.1, OSHA 1926.100
+                <br>• <strong>Tipos:</strong> Clase G (General), Clase E (Eléctricos)
+                <br>• <strong>Inspección:</strong> Verificar grietas, arnés y estado general`;
+            }
+            else if (lowerMessage.includes('chaleco') || lowerMessage.includes('reflectante')) {
+                return `<strong>🤖 Asistente:</strong>
+                🦺 <strong>Chalecos Reflectantes:</strong>
+                <br>• <strong>Función:</strong> Mejoran visibilidad en áreas de tráfico o maquinaria
+                <br>• <strong>Obligatorios en:</strong> Carreteras, aeropuertos, logística
+                <br>• <strong>Colores:</strong> Naranja (tráfico), Amarillo (alta visibilidad)
+                <br>• <strong>Normas:</strong> ANSI/ISEA 107, ISO 20471
+                <br>• <strong>Material:</strong> Debe ser fluorescente con cintas reflectantes`;
+            }
+            else if (lowerMessage.includes('gafas') || lowerMessage.includes('lentes')) {
+                return `<strong>🤖 Asistente:</strong>
+                👓 <strong>Protección Visual:</strong>
+                <br>• <strong>Función:</strong> Protegen ojos de partículas, químicos, radiación
+                <br>• <strong>Tipos:</strong> Antipartículas, antivapor, soldadura, láser
+                <br>• <strong>Normas:</strong> ANSI Z87.1, EN 166
+                <br>• <strong>Características:</strong> Anti-empañante, protección lateral
+                <br>• <strong>Uso:</strong> Siempre que haya riesgo de proyección`;
+            }
+            else if (lowerMessage.includes('guantes')) {
+                return `<strong>🤖 Asistente:</strong>
+                🧤 <strong>Guantes de Protección:</strong>
+                <br>• <strong>Tipos por riesgo:</strong>
+                <br>  - <strong>Corte:</strong> Kevlar, malla metálica
+                <br>  - <strong>Químicos:</strong> Nitrilo, neopreno, butilo
+                <br>  - <strong>Térmicos:</strong> Materiales aislantes
+                <br>  - <strong>Mecánicos:</strong> Cuero, piel
+                <br>• <strong>Normas:</strong> EN 388, ANSI/ISEA 105
+                <br>• <strong>Selección:</strong> Según riesgo específico del trabajo`;
+            }
+            else if (lowerMessage.includes('subir') || lowerMessage.includes('imagen') || lowerMessage.includes('foto')) {
+                return `<strong>🤖 Asistente:</strong> 
+                📸 <strong>Para analizar una imagen:</strong>
+                <br>1. Haz clic en el botón <strong>📎</strong> (clip)
+                <br>2. Selecciona una imagen desde tu dispositivo
+                <br>3. Espera el análisis automático
+                <br>4. Recibirás un reporte detallado
+                <br><br>
+                <em>Formatos aceptados: JPG, PNG, BMP</em>`;
+            }
+            else {
+                return `<strong>🤖 Asistente:</strong> Interesante pregunta sobre seguridad. Puedo:
+                <br>• 📸 <strong>Analizar imágenes</strong> de tu área de trabajo
+                <br>• 📚 <strong>Brindar información</strong> sobre equipos específicos
+                <br>• ⚠️ <strong>Identificar riesgos</strong> en detecciones
+                <br><br>
+                ¿Te gustaría subir una imagen o aprender sobre algún equipo en particular?`;
+            }
+        }
+
+        function addMessageToChat(sender, content) {
+            const chatMessages = document.getElementById('chat-messages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}`;
+            messageDiv.innerHTML = content;
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function getCSRFToken() {
+            const name = 'csrftoken';
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+    </script>
+</body>
+</html>
